@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./App.css";
+import cart from "./components/Cart";
 
 const products = [
   {
@@ -275,130 +276,38 @@ if (orderPlaced) {
 if (selectedProduct) {
   return (
     <div className="product-detail-page">
-      <button onClick={() => setSelectedProduct(null)}>
-        ← Back to Products
-      </button>
+  <button onClick={() => setSelectedProduct(null)}>
+    ← Back to Products
+  </button>
 
-      <div className="product-detail-card">
-        <img
-          src={selectedProduct.image}
-          alt={selectedProduct.name}
-        />
+  <div className="product-detail-card">
+    <img
+      src={selectedProduct.image}
+      alt={selectedProduct.name}
+    />
 
-        <h1>{selectedProduct.name}</h1>
+    <h1>{selectedProduct.name}</h1>
 
-        <h2>₹{selectedProduct.price}</h2>
+    <h2>₹{selectedProduct.price}</h2>
 
-        <p>
-          Discover your style with TrendyCart.
-          Quality products at amazing prices.
-        </p>
-<button onClick={() => addToCart(selectedProduct)}>
-  Add to Cart
-</button>
-        <button onClick={() => setSelectedProduct(null)}>
-          Continue Shopping
-        </button>
-      </div>
-    </div>
+    <p>
+      Discover your style with TrendyCart.
+      Quality products at amazing prices.
+    </p>
+
+    <button onClick={() => addToCart(selectedProduct)}>
+      Add to Cart
+    </button>
+
+    <button onClick={() => setSelectedProduct(null)}>
+      Continue Shopping
+    </button>
+  </div>
+</div>
   );
 }
-  return (
-    <div className="shop-page">
-      <header className="navbar">
-        <h2>TrendyCart.</h2>
-        <nav>
-          <a href="#home">Home</a>
-          <a href="#products">Products</a>
-          <a href="#cart">Cart ({cart.reduce((n, i) => n + i.quantity, 0)})</a>
-          <button onClick={logout}>Logout</button>
-        </nav>
-      </header>
-
-      <section className="hero" id="home">
-        <p>WELCOME TO TRENDYCART</p>
-        <h1>Discover Your Own Style.</h1>
-        <p>Find your favourites at amazing prices.</p>
-        <a href="#products" className="shop-btn">
-  Shop Now
-</a>
-     </section>
-
-<section className="products-section" id="products">
-  <h2>Our Products</h2>
-
-        <input
-  className="search-box"
-  type="text"
-  placeholder="Search products..."
-  value={search}
-  onChange={(e) => setSearch(e.target.value)}
-/>
-
-        <div className="product-grid">
-  {filteredProducts.map((product) => (
-    <div className="product-card" key={product.id}>
-      <img src={product.image} alt={product.name} />
-
-      <h3>{product.name}</h3>
-      <p>₹{product.price}</p>
-
-      <button onClick={() => addToCart(product)}>
-        Add to Cart
-      </button>
-
-      <button
-        className="view-details-btn"
-        onClick={() => viewProduct(product)}
-      >
-        View Details
-      </button>
+return (
+  <div className="App">
     </div>
-  ))}
-</div>
-
-      <section className="cart-section" id="cart">
-        <h2>Shopping Cart 🛒</h2>
-
-        {cart.length === 0 ? (
-          <p>Your cart is empty.</p>
-        ) : (
-          cart.map((item) => (
-            <div className="cart-item" key={item.id}>
-              <span>
-                {item.name} - ₹{item.price}
-              </span>
-
-              <div>
-                <button onClick={() => changeQuantity(item.id, -1)}>
-                  -
-                </button>
-                <span>{item.quantity}</span>
-                <button onClick={() => changeQuantity(item.id, 1)}>
-                  +
-                </button>
-              </div>
-            </div>
-          ))
-        )}
-
-        <h3>Total: ₹{total}</h3>
-        <button
-          className="checkout-btn"
-          onClick={checkout}
-        >
-          Checkout
-        </button>
-      </section>
-
-      <footer>
-        © 2026 TrendyCart. All Rights Reserved.
-      </footer>
-      </section>
-    </div>
-  );
-  }
-
-export default App;
-/* PRODUCT DETAILS PAGE */
-
+)
+}
