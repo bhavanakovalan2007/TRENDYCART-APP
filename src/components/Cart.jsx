@@ -29,10 +29,7 @@ function Cart({ cart, changeQuantity, total, checkout }) {
 
       <h3>Total: ₹{total}</h3>
 
-      <button
-        className="checkout-btn"
-        onClick={checkout}
-      >
+      <button className="checkout-btn" onClick={checkout}>
         Checkout
       </button>
     </section>

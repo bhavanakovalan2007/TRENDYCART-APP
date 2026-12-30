@@ -1,7 +1,7 @@
-function Price() {
+function Price({ price }) {
   return (
-    <div>
-      <h3>Price: ₹999</h3>
+    <div className="product-price">
+      <h3>Price: ₹{price}</h3>
     </div>
   );
 }

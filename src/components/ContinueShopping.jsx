@@ -1,7 +1,9 @@
-function ContinueShopping() {
+function ContinueShopping({ onContinue }) {
   return (
     <div>
-      <button>Continue Shopping</button>
+      <button onClick={onContinue}>
+        Continue Shopping
+      </button>
     </div>
   );
 }

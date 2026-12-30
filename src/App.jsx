@@ -1,6 +1,11 @@
 import { useState } from "react";
 import "./App.css";
-import cart from "./components/Cart";
+
+import Product from "./components/Product";
+import Cart from "./components/Cart";
+import AddToCart from "./components/AddToCart";
+import Price from "./components/Price";
+import ContinueShopping from "./components/ContinueShopping";
 
 const products = [
   {
@@ -32,22 +37,24 @@ const products = [
 function App() {
   const [user, setUser] = useState(null);
   const [isLogin, setIsLogin] = useState(true);
+
   const [form, setForm] = useState({
     name: "",
     email: "",
     password: "",
     confirmPassword: ""
   });
-  const [orderPlaced, setOrderPlaced] = useState(false);
-  const [orderTotal, setOrderTotal] = useState(0);
-  const [orderItems, setOrderItems] = useState([]);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+
   const [showPassword, setShowPassword] = useState(false);
   const [cart, setCart] = useState([]);
   const [search, setSearch] = useState("");
-const viewProduct = (product) => {
-  setSelectedProduct(product);
-};
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
+  const [orderPlaced, setOrderPlaced] = useState(false);
+  const [orderTotal, setOrderTotal] = useState(0);
+  const [orderItems, setOrderItems] = useState([]);
+
+  // Login and Signup
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -88,6 +95,7 @@ const viewProduct = (product) => {
       );
 
       alert("Signup successful! Please login.");
+
       setIsLogin(true);
       setForm({
         name: "",
@@ -98,6 +106,7 @@ const viewProduct = (product) => {
     }
   };
 
+  // Add product to cart
   const addToCart = (product) => {
     setCart((oldCart) => {
       const existing = oldCart.find(
@@ -116,6 +125,7 @@ const viewProduct = (product) => {
     });
   };
 
+  // Change quantity
   const changeQuantity = (id, amount) => {
     setCart((oldCart) =>
       oldCart
@@ -128,61 +138,81 @@ const viewProduct = (product) => {
     );
   };
 
+  // Calculate total
   const total = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
 
+  // Checkout
   const checkout = () => {
-  if (cart.length === 0) {
-    alert("Your cart is empty!");
-    return;
-  }
+    if (cart.length === 0) {
+      alert("Your cart is empty!");
+      return;
+    }
 
-  setOrderTotal(total);
-setOrderItems([...cart]);
-setOrderPlaced(true);
-setCart([]);
-};
+    setOrderTotal(total);
+    setOrderItems([...cart]);
+    setOrderPlaced(true);
+    setCart([]);
+  };
+
+  // Logout
   const logout = () => {
     setUser(null);
     setCart([]);
+    setSelectedProduct(null);
+
     setForm({
       name: "",
       email: "",
       password: "",
       confirmPassword: ""
     });
+
     setIsLogin(true);
   };
-if (orderPlaced) {
-  return (
-    <div className="order-success">
-      <h1>🎉 Order Placed Successfully!</h1>
-<h2>Thank you for shopping with TrendyCart!</h2>
-<p>Your order has been confirmed.</p>
 
-<h3>Order Details</h3>
-
-{orderItems.map((item, index) => (
-  <p key={index}>
-    {item.name} × {item.quantity} — ₹{item.price * item.quantity}
-  </p>
-))}
-
-<h2>Total Amount: ₹{orderTotal}</h2>
-      <button onClick={() => setOrderPlaced(false)}>
-        Continue Shopping
-      </button>
-    </div>
+  // Search products
+  const filteredProducts = products.filter((product) =>
+    product.name.toLowerCase().includes(search.toLowerCase())
   );
-}
+
+  // Order success page
+  if (orderPlaced) {
+    return (
+      <div className="order-success">
+        <h1>🎉 Order Placed Successfully!</h1>
+        <h2>Thank you for shopping with TrendyCart!</h2>
+        <p>Your order has been confirmed.</p>
+
+        <h3>Order Details</h3>
+
+        {orderItems.map((item) => (
+          <p key={item.id}>
+            {item.name} × {item.quantity} — ₹
+            {item.price * item.quantity}
+          </p>
+        ))}
+
+        <h2>Total Amount: ₹{orderTotal}</h2>
+
+        <ContinueShopping
+          onContinue={() => setOrderPlaced(false)}
+        />
+      </div>
+    );
+  }
+
+  // Login and Signup page
   if (!user) {
     return (
       <div className="auth-page">
         <div className="auth-card">
           <h1>TrendyCart.</h1>
+
           <h2>{isLogin ? "Welcome Back!" : "Create Account"}</h2>
+
           <p>
             {isLogin
               ? "Login to continue shopping"
@@ -256,6 +286,7 @@ if (orderPlaced) {
             {isLogin
               ? "Don't have an account?"
               : "Already have an account?"}
+
             <span
               onClick={() => {
                 setIsLogin(!isLogin);
@@ -270,45 +301,81 @@ if (orderPlaced) {
     );
   }
 
-  const filteredProducts = products.filter((product) =>
-    product.name.toLowerCase().includes(search.toLowerCase())
-  );
-if (selectedProduct) {
+  // Product details page
+  if (selectedProduct) {
+    return (
+      <div className="product-detail-page">
+        <button onClick={() => setSelectedProduct(null)}>
+          ← Back to Products
+        </button>
+
+        <div className="product-detail-card">
+          <img
+            src={selectedProduct.image}
+            alt={selectedProduct.name}
+          />
+
+          <h1>{selectedProduct.name}</h1>
+
+          <Price price={selectedProduct.price} />
+
+          <p>
+            Discover your style with TrendyCart.
+            Quality products at amazing prices.
+          </p>
+
+          <AddToCart
+            product={selectedProduct}
+            onAddToCart={addToCart}
+          />
+
+          <ContinueShopping
+            onContinue={() => setSelectedProduct(null)}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Main shopping page
   return (
-    <div className="product-detail-page">
-  <button onClick={() => setSelectedProduct(null)}>
-    ← Back to Products
-  </button>
+    <div className="App">
+      <header>
+        <h1>TrendyCart.</h1>
 
-  <div className="product-detail-card">
-    <img
-      src={selectedProduct.image}
-      alt={selectedProduct.name}
-    />
+        <p>Welcome, {user}!</p>
 
-    <h1>{selectedProduct.name}</h1>
+        <button onClick={logout}>Logout</button>
+      </header>
 
-    <h2>₹{selectedProduct.price}</h2>
+      <h2>Our Products</h2>
 
-    <p>
-      Discover your style with TrendyCart.
-      Quality products at amazing prices.
-    </p>
+      <input
+        type="text"
+        placeholder="Search products..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
 
-    <button onClick={() => addToCart(selectedProduct)}>
-      Add to Cart
-    </button>
+      <div className="products-container">
+        {filteredProducts.map((product) => (
+          <Product
+            key={product.id}
+            product={product}
+            onViewProduct={setSelectedProduct}
+            onAddToCart={addToCart}
+          />
+        ))}
+      </div>
 
-    <button onClick={() => setSelectedProduct(null)}>
-      Continue Shopping
-    </button>
-  </div>
-</div>
+      <Cart
+        cart={cart}
+        changeQuantity={changeQuantity}
+        total={total}
+        checkout={checkout}
+      />
+    </div>
   );
 }
-return (
-  <div className="App">
-    </div>
-)
-}
+
 export default App;
