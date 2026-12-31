@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Routes, Route, useNavigate, useParams } from "react-router-dom";
 import "./App.css";
 
 import Product from "./components/Product";
@@ -34,7 +35,94 @@ const products = [
   }
 ];
 
+// Product Details Page
+function ProductDetails({ addToCart }) {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const product = products.find(
+    (item) => item.id === Number(id)
+  );
+
+  if (!product) {
+    return (
+      <div>
+        <h2>Product Not Found</h2>
+        <button onClick={() => navigate("/")}>
+          Back to Home
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="product-detail-page">
+      <button onClick={() => navigate("/")}>
+        Back to Products
+      </button>
+
+      <div className="product-detail-card">
+        <img src={product.image} alt={product.name} />
+
+        <h1>{product.name}</h1>
+
+        <Price price={product.price} />
+
+        <p>
+          Discover your style with TrendyCart.
+          Quality products at amazing prices.
+        </p>
+
+        <AddToCart
+          product={product}
+          onAddToCart={addToCart}
+        />
+
+        <ContinueShopping
+          onContinue={() => navigate("/")}
+        />
+      </div>
+    </div>
+  );
+}
+
+// Order Success Page
+function OrderSuccess({ orderItems, orderTotal }) {
+  const navigate = useNavigate();
+
+  return (
+    <div className="order-success">
+      <h1>🎉 Order Placed Successfully!</h1>
+
+      <h2>Thank you for shopping with TrendyCart!</h2>
+
+      <p>Your order has been confirmed.</p>
+
+      <h3>Order Details</h3>
+
+      {orderItems.length > 0 ? (
+        orderItems.map((item) => (
+          <p key={item.id}>
+            {item.name} × {item.quantity} — ₹
+            {item.price * item.quantity}
+          </p>
+        ))
+      ) : (
+        <p>No recent order found.</p>
+      )}
+
+      <h2>Total Amount: ₹{orderTotal}</h2>
+
+      <ContinueShopping
+        onContinue={() => navigate("/")}
+      />
+    </div>
+  );
+}
+
 function App() {
+  const navigate = useNavigate();
+
   const [user, setUser] = useState(null);
   const [isLogin, setIsLogin] = useState(true);
 
@@ -48,9 +136,7 @@ function App() {
   const [showPassword, setShowPassword] = useState(false);
   const [cart, setCart] = useState([]);
   const [search, setSearch] = useState("");
-  const [selectedProduct, setSelectedProduct] = useState(null);
 
-  const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderTotal, setOrderTotal] = useState(0);
   const [orderItems, setOrderItems] = useState([]);
 
@@ -97,6 +183,7 @@ function App() {
       alert("Signup successful! Please login.");
 
       setIsLogin(true);
+
       setForm({
         name: "",
         email: form.email,
@@ -106,7 +193,7 @@ function App() {
     }
   };
 
-  // Add product to cart
+  // Add to Cart
   const addToCart = (product) => {
     setCart((oldCart) => {
       const existing = oldCart.find(
@@ -125,7 +212,7 @@ function App() {
     });
   };
 
-  // Change quantity
+  // Change Quantity
   const changeQuantity = (id, amount) => {
     setCart((oldCart) =>
       oldCart
@@ -138,7 +225,7 @@ function App() {
     );
   };
 
-  // Calculate total
+  // Calculate Total
   const total = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
@@ -153,16 +240,15 @@ function App() {
 
     setOrderTotal(total);
     setOrderItems([...cart]);
-    setOrderPlaced(true);
     setCart([]);
+
+    navigate("/success");
   };
 
   // Logout
   const logout = () => {
     setUser(null);
     setCart([]);
-    setSelectedProduct(null);
-
     setForm({
       name: "",
       email: "",
@@ -171,40 +257,15 @@ function App() {
     });
 
     setIsLogin(true);
+    navigate("/");
   };
 
-  // Search products
+  // Search Products
   const filteredProducts = products.filter((product) =>
     product.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  // Order success page
-  if (orderPlaced) {
-    return (
-      <div className="order-success">
-        <h1>🎉 Order Placed Successfully!</h1>
-        <h2>Thank you for shopping with TrendyCart!</h2>
-        <p>Your order has been confirmed.</p>
-
-        <h3>Order Details</h3>
-
-        {orderItems.map((item) => (
-          <p key={item.id}>
-            {item.name} × {item.quantity} — ₹
-            {item.price * item.quantity}
-          </p>
-        ))}
-
-        <h2>Total Amount: ₹{orderTotal}</h2>
-
-        <ContinueShopping
-          onContinue={() => setOrderPlaced(false)}
-        />
-      </div>
-    );
-  }
-
-  // Login and Signup page
+  // Login and Signup Page
   if (!user) {
     return (
       <div className="auth-page">
@@ -301,80 +362,82 @@ function App() {
     );
   }
 
-  // Product details page
-  if (selectedProduct) {
-    return (
-      <div className="product-detail-page">
-        <button onClick={() => setSelectedProduct(null)}>
-          ← Back to Products
-        </button>
-
-        <div className="product-detail-card">
-          <img
-            src={selectedProduct.image}
-            alt={selectedProduct.name}
-          />
-
-          <h1>{selectedProduct.name}</h1>
-
-          <Price price={selectedProduct.price} />
-
-          <p>
-            Discover your style with TrendyCart.
-            Quality products at amazing prices.
-          </p>
-
-          <AddToCart
-            product={selectedProduct}
-            onAddToCart={addToCart}
-          />
-
-          <ContinueShopping
-            onContinue={() => setSelectedProduct(null)}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  // Main shopping page
+  // Main Routes
   return (
-    <div className="App">
-      <header>
-        <h1>TrendyCart.</h1>
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <div className="App">
+            <header>
+              <h1>TrendyCart.</h1>
 
-        <p>Welcome, {user}!</p>
+              <p>Welcome, {user}!</p>
 
-        <button onClick={logout}>Logout</button>
-      </header>
+              <button onClick={logout}>Logout</button>
+            </header>
 
-      <h2>Our Products</h2>
+            <h2>Our Products</h2>
 
-      <input
-        type="text"
-        placeholder="Search products..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
+            <input
+              type="text"
+              placeholder="Search products..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+
+            <div className="products-container">
+              {filteredProducts.map((product) => (
+                <Product
+                  key={product.id}
+                  product={product}
+                  onViewProduct={() =>
+                    navigate(`/product/${product.id}`)
+                  }
+                  onAddToCart={addToCart}
+                />
+              ))}
+            </div>
+
+            <Cart
+              cart={cart}
+              changeQuantity={changeQuantity}
+              total={total}
+              checkout={checkout}
+            />
+          </div>
+        }
       />
 
-      <div className="products-container">
-        {filteredProducts.map((product) => (
-          <Product
-            key={product.id}
-            product={product}
-            onViewProduct={setSelectedProduct}
-            onAddToCart={addToCart}
+      <Route
+        path="/product/:id"
+        element={
+          <ProductDetails addToCart={addToCart} />
+        }
+      />
+
+      <Route
+        path="/success"
+        element={
+          <OrderSuccess
+            orderItems={orderItems}
+            orderTotal={orderTotal}
           />
-        ))}
-      </div>
-
-      <Cart
-        cart={cart}
-        changeQuantity={changeQuantity}
-        total={total}
-        checkout={checkout}
+        }
       />
-    </div>
+
+      <Route
+        path="*"
+        element={
+          <div>
+            <h2>Page Not Found</h2>
+            <button onClick={() => navigate("/")}>
+              Go Home
+            </button>
+          </div>
+        }
+      />
+    </Routes>
   );
 }
 

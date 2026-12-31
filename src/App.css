@@ -498,3 +498,69 @@ body {
 .order-success button:hover {
   background: #800040;
 }
+/* TrendyCart Main App */
+
+.App {
+  min-height: 100vh;
+  background: #fffaf5;
+  color: #302126;
+}
+
+.App header {
+  background: #722b3b;
+  color: white;
+  padding: 25px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.App header h1 {
+  font-size: 30px;
+}
+
+.App header button {
+  background: white;
+  color: #722b3b;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.App > h2 {
+  text-align: center;
+  color: #722b3b;
+  margin: 35px 0 20px;
+}
+
+.App > input {
+  display: block;
+  width: 90%;
+  max-width: 400px;
+  padding: 13px;
+  margin: 20px auto;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.products-container {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 25px;
+  padding: 30px 6%;
+}
+
+@media (max-width: 800px) {
+  .products-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .products-container {
+    grid-template-columns: 1fr;
+  }
+}
